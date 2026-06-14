@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FutureWealth | Future Self Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <canvas id="wealthField" aria-hidden="true"></canvas>
+
+  <nav class="topbar" aria-label="Primary navigation">
+    <a class="brand" href="#home" aria-label="FutureWealth home">
+      <span class="brand-mark">FW</span>
+      <span>FutureWealth</span>
+    </a>
+    <div class="nav-links">
+      <a href="#home">Future Self</a>
+      <a href="#simulator">Simulator</a>
+    </div>
+    <button class="icon-button" id="soundToggle" type="button" aria-label="Toggle ambient motion">
+      <span></span>
+    </button>
+  </nav>
+
+  <main>
+    <header class="hero" id="home">
+      <section class="hero-entry" aria-label="Future self inputs">
+        <div class="hero-copy">
+          <p class="eyebrow">Future self investing</p>
+          <h1>Meet Your Future Self</h1>
+          <p class="hero-text">Start with four crisp investment inputs. The website converts them into an animated wealth path and a side-by-side view of starting now versus waiting ten years.</p>
+        </div>
+
+        <form class="quick-form input-deck" id="quickForm">
+          <label>
+            <span>Age</span>
+            <div class="manual-input">
+              <input id="quickAge" type="number" min="18" max="58" step="1" value="27" inputmode="numeric">
+              <div class="stepper-controls" aria-label="Adjust age">
+                <button type="button" data-stepper="up" data-input="quickAge" aria-label="Increase age"></button>
+                <button type="button" data-stepper="down" data-input="quickAge" aria-label="Decrease age"></button>
+              </div>
+            </div>
+          </label>
+          <label>
+            <span>Monthly investment</span>
+            <div class="manual-input">
+              <input id="quickSip" type="number" min="1000" step="1000" value="25000" inputmode="numeric">
+              <div class="stepper-controls" aria-label="Adjust monthly investment">
+                <button type="button" data-stepper="up" data-input="quickSip" aria-label="Increase monthly investment"></button>
+                <button type="button" data-stepper="down" data-input="quickSip" aria-label="Decrease monthly investment"></button>
+              </div>
+            </div>
+          </label>
+          <label>
+            <span>Expected annual return</span>
+            <div class="percent-input">
+              <div class="manual-input">
+                <input id="quickReturn" type="number" min="0" max="18" step=".5" value="0" inputmode="decimal" aria-label="Expected annual return percentage">
+                <div class="stepper-controls" aria-label="Adjust expected annual return">
+                  <button type="button" data-stepper="up" data-input="quickReturn" aria-label="Increase expected annual return"></button>
+                  <button type="button" data-stepper="down" data-input="quickReturn" aria-label="Decrease expected annual return"></button>
+                </div>
+              </div>
+            </div>
+          </label>
+          <label>
+            <span>Annual step-up</span>
+            <div class="percent-input">
+              <div class="manual-input">
+                <input id="quickStepUp" type="number" min="0" max="20" step="1" value="8" inputmode="numeric" aria-label="Annual step-up percentage">
+                <div class="stepper-controls" aria-label="Adjust annual step-up">
+                  <button type="button" data-stepper="up" data-input="quickStepUp" aria-label="Increase annual step-up"></button>
+                  <button type="button" data-stepper="down" data-input="quickStepUp" aria-label="Decrease annual step-up"></button>
+                </div>
+              </div>
+            </div>
+          </label>
+        </form>
+      </section>
+
+      <section class="hero-results" id="heroResults" aria-label="Future self result overview">
+        <article class="hero-chart-panel">
+          <div class="console-header">
+            <span>Age 60 wealth bifurcation</span>
+            <span id="heroYear">2046</span>
+          </div>
+          <div class="hero-chart-shell">
+            <canvas id="heroChart" width="920" height="430" aria-label="Start now versus delayed investing chart"></canvas>
+          </div>
+          <div class="hero-metrics">
+            <div>
+              <small>Projected Corpus</small>
+              <strong id="heroCorpus">₹2.5 Cr</strong>
+            </div>
+            <div>
+              <small>Delayed Corpus</small>
+              <strong id="heroDelayedCorpus">₹0</strong>
+            </div>
+          </div>
+        </article>
+
+        <div class="scenario-stage">
+          <article class="scenario-card scenario-a">
+            <span class="scenario-label">Scenario A</span>
+            <h2>Future You at 60</h2>
+            <strong id="scenarioACorpus">₹0</strong>
+            <figure class="scenario-image scenario-image-duo">
+              <img class="scenario-character" src="scenario-a-character.png" alt="Successful investor character Scenario A">
+              <img class="scenario-building" src="scenario-a-palace.png" alt="Large dream home representing Scenario A">
+            </figure>
+            <ul>
+              <li id="scenarioAStatus">Financially independent</li>
+              <li><span id="scenarioAMultiple">0x</span> wealth multiple</li>
+              <li id="scenarioARetire">Retirement path calculating</li>
+            </ul>
+            <dl class="scenario-parameters" aria-label="Scenario A lifestyle parameters">
+              <div>
+                <dt>Portfolio after 60</dt>
+                <dd id="scenarioAPortfolio">₹0</dd>
+              </div>
+              <div>
+                <dt>Retirement age</dt>
+                <dd id="scenarioARetireAge">60</dd>
+              </div>
+              <div>
+                <dt>Dream home</dt>
+                <dd id="scenarioAHome">Planning</dd>
+              </div>
+              <div>
+                <dt>International travel</dt>
+                <dd id="scenarioATravel">Planning</dd>
+              </div>
+            </dl>
+          </article>
+
+          <article class="scenario-card scenario-b">
+            <span class="scenario-label">Scenario B</span>
+            <h2>Future You after a 10-year delay</h2>
+            <strong id="scenarioBCorpus">₹0</strong>
+            <figure class="scenario-image scenario-image-duo">
+              <img class="scenario-character" src="scenario-b-character.png" alt="Struggling investor character Scenario B">
+              <img class="scenario-building" src="scenario-b-home.png" alt="Modest home representing Scenario B">
+            </figure>
+            <ul>
+              <li id="scenarioBLoss">₹0 opportunity cost</li>
+              <li id="scenarioBDelay">Retirement delayed</li>
+            </ul>
+            <dl class="scenario-parameters" aria-label="Scenario B lifestyle parameters">
+              <div>
+                <dt>Portfolio after 60</dt>
+                <dd id="scenarioBPortfolio">₹0</dd>
+              </div>
+              <div>
+                <dt>Retirement age</dt>
+                <dd id="scenarioBRetireAge">68</dd>
+              </div>
+              <div>
+                <dt>Dream home</dt>
+                <dd id="scenarioBHome">Planning</dd>
+              </div>
+              <div>
+                <dt>International travel</dt>
+                <dd id="scenarioBTravel">Planning</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <p class="regret-message">Feeling regret by seeing above? Don't worry, we have solutions for you...</p>
+      <figure class="solutions-image">
+        <img src="fiscal-forum-solutions.png" alt="Fiscal Forum investment solutions landscape">
+        <button class="solution-hotspot equity-market-hotspot" type="button" aria-describedby="equityMarketTips">
+          <span class="sr-only">Equity market building tips</span>
+        </button>
+        <button class="solution-hotspot bonds-hotspot" type="button" aria-describedby="bondsTips">
+          <span class="sr-only">Bonds tips</span>
+        </button>
+        <button class="solution-hotspot insurance-hotspot" type="button" aria-describedby="insuranceTips">
+          <span class="sr-only">Insurance tips</span>
+        </button>
+        <button class="solution-hotspot ipo-hotspot" type="button" aria-describedby="ipoTips">
+          <span class="sr-only">IPO tips</span>
+        </button>
+        <button class="solution-hotspot commodities-hotspot" type="button" aria-describedby="commoditiesTips">
+          <span class="sr-only">Commodities tips</span>
+        </button>
+        <button class="solution-hotspot mtf-hotspot" type="button" aria-describedby="mtfTips">
+          <span class="sr-only">MTF tips</span>
+        </button>
+        <button class="solution-hotspot mutual-fund-hotspot" type="button" aria-describedby="mutualFundTips">
+          <span class="sr-only">Mutual Fund tips</span>
+        </button>
+        <button class="solution-hotspot fo-hotspot" type="button" aria-describedby="foTips">
+          <span class="sr-only">F&O tips</span>
+        </button>
+        <button class="solution-hotspot fiscal-forum-hotspot" type="button" aria-describedby="fiscalForumTips">
+          <span class="sr-only">Fiscal Forum guidance</span>
+        </button>
+        <span class="fiscal-forum-glow" aria-hidden="true"></span>
+        <figcaption class="solution-tip equity-market-tip" id="equityMarketTips">
+          <span>Stay invested for the long term to benefit from compounding.</span>
+          <span>Diversify across industries to reduce portfolio risk.</span>
+        </figcaption>
+        <figcaption class="solution-tip bonds-tip" id="bondsTips">
+          <span>Choose bonds based on tenure and return requirements.</span>
+          <span>Include bonds for capital preservation and financial stability.</span>
+        </figcaption>
+        <figcaption class="solution-tip insurance-tip" id="insuranceTips">
+          <span>Protect your family's financial future against unforeseen events.</span>
+          <span>Ensure adequate health coverage to manage medical expenses.</span>
+          <span>Use term insurance for high coverage at affordable premiums.</span>
+        </figcaption>
+        <figcaption class="solution-tip ipo-tip" id="ipoTips">
+          <span>Invest early in companies entering the stock market.</span>
+          <span>Evaluate business fundamentals before subscribing.</span>
+          <span>Use IPOs to seek long-term wealth creation opportunities.</span>
+        </figcaption>
+        <figcaption class="solution-tip commodities-tip" id="commoditiesTips">
+          <span>Diversify your portfolio beyond traditional investments.</span>
+          <span>Use gold and other commodities as an inflation hedge.</span>
+          <span>Monitor global economic trends before investing.</span>
+        </figcaption>
+        <figcaption class="solution-tip mtf-tip" id="mtfTips">
+          <span>Buy stocks by paying only a portion of the investment amount.</span>
+          <span>Increase purchasing power using broker funding.</span>
+          <span>Hold leveraged positions for a longer duration.</span>
+        </figcaption>
+        <figcaption class="solution-tip mutual-fund-tip" id="mutualFundTips">
+          <span>Professionally managed investment portfolios.</span>
+          <span>Diversification across multiple assets reduces risk.</span>
+          <span>Invest through SIPs or lump-sum contributions.</span>
+        </figcaption>
+        <figcaption class="solution-tip fo-tip" id="foTips">
+          <span>Trade on the future price movements of stocks and indices.</span>
+          <span>Use leverage to gain larger market exposure with lower capital.</span>
+          <span>Hedge portfolios against market volatility and risk.</span>
+        </figcaption>
+        <figcaption class="solution-tip fiscal-forum-tip" id="fiscalForumTips">
+          We are a one stop solutions of all these financial products altogether. Don't worry we will guide you until you are fully assured about your money !!! Just scroll a bit ...
+        </figcaption>
+      </figure>
+
+      <section class="allocation-studio" aria-labelledby="allocationTitle">
+        <div class="allocation-heading">
+          <p class="eyebrow">Portfolio split studio</p>
+          <h2 id="allocationTitle">Find your financial product mix.</h2>
+        </div>
+
+        <div class="allocation-grid">
+          <form class="allocation-form" id="allocationForm">
+            <div class="portfolio-app-preview">
+              <img src="portfolio-app-screenshot.png" alt="Portfolio App Preview – My Investments Overview" class="portfolio-app-img">
+            </div>
+            <table class="criteria-table">
+              <tbody>
+                <tr>
+                  <th scope="row"><label for="riskAppetite">Risk Appetite</label></th>
+                  <td>
+                    <select id="riskAppetite">
+                      <option>Low Risk</option>
+                      <option selected>Moderate Risk</option>
+                      <option>High Risk</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="investmentExperience">Investment Experience</label></th>
+                  <td>
+                    <select id="investmentExperience">
+                      <option selected>Beginner</option>
+                      <option>Intermediate</option>
+                      <option>Advanced</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="investmentHorizon">Investment Horizon</label></th>
+                  <td>
+                    <select id="investmentHorizon">
+                      <option>&lt; 1 Year</option>
+                      <option>1–3 Years</option>
+                      <option>3–5 Years</option>
+                      <option selected>5+ Years</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="financialGoal">Primary Financial Goal</label></th>
+                  <td>
+                    <select id="financialGoal">
+                      <option selected>Wealth Creation</option>
+                      <option>Retirement</option>
+                      <option>Child Education</option>
+                      <option>Home Purchase</option>
+                      <option>Passive Income</option>
+                      <option>Capital Preservation</option>
+                      <option>Trading Income</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="monthlySurplus">Monthly Investable Surplus</label></th>
+                  <td>
+                    <select id="monthlySurplus">
+                      <option>Below ₹5,000</option>
+                      <option selected>₹5,000–₹25,000</option>
+                      <option>₹25,000–₹1 Lakh</option>
+                      <option>₹1 Lakh+</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="incomeStability">Income Stability</label></th>
+                  <td>
+                    <select id="incomeStability">
+                      <option selected>Salaried</option>
+                      <option>Self-employed</option>
+                      <option>Business Owner</option>
+                      <option>Freelancer</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <th scope="row"><label for="protectionRequirement">Protection Requirement</label></th>
+                  <td>
+                    <select id="protectionRequirement">
+                      <option selected>High</option>
+                      <option>Medium</option>
+                      <option>Low</option>
+                    </select>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </form>
+
+          <article class="allocation-result" aria-live="polite">
+            <div class="allocation-pie-wrap">
+              <div class="allocation-pie" id="allocationPie" role="img" aria-label="Recommended product allocation pie chart"></div>
+              <div class="pie-center">
+                <span>100%</span>
+                <small>Suggested split</small>
+              </div>
+            </div>
+            <table class="allocation-split-table" aria-label="Recommended percentage split">
+              <thead>
+                <tr>
+                  <th scope="col">Entity</th>
+                  <th scope="col">Split</th>
+                </tr>
+              </thead>
+              <tbody id="allocationLegend"></tbody>
+            </table>
+          </article>
+        </div>
+      </section>
+
+      <p class="allocation-followup">Don't worry ! , we will help you out with each segment . Just join us ... Rest we will take care</p>
+    </header>
+
+    <section class="simulator-section" id="simulator">
+    </section>
+
+    <section class="broker-marquee-section" aria-label="Our broker partners">
+      <div class="broker-marquee-heading">
+        <p class="eyebrow">Trusted Partners</p>
+        <h2>Platforms we work with</h2>
+      </div>
+      <div class="broker-marquee-track-wrap">
+        <div class="broker-marquee-track">
+          <div class="broker-card"><img src="broker-angelone.png" alt="Angel One"></div>
+          <div class="broker-card"><img src="broker-dhan.png" alt="Dhan"></div>
+          <div class="broker-card"><img src="broker-nuvama.png" alt="Nuvama"></div>
+          <div class="broker-card"><img src="broker-aliceblue.png" alt="Alice Blue"></div>
+          <div class="broker-card"><img src="broker-choice.png" alt="Choice"></div>
+          <div class="broker-card"><img src="broker-angelone.png" alt="Angel One"></div>
+          <div class="broker-card"><img src="broker-dhan.png" alt="Dhan"></div>
+          <div class="broker-card"><img src="broker-nuvama.png" alt="Nuvama"></div>
+          <div class="broker-card"><img src="broker-aliceblue.png" alt="Alice Blue"></div>
+          <div class="broker-card"><img src="broker-choice.png" alt="Choice"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
